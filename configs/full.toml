@@ -1,0 +1,5 @@
+name = "full"
+description = "Debugger and guard together, Docker isolation"
+max_retries = 2
+ast_guard = true
+sandbox = "docker"

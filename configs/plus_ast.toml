@@ -1,0 +1,5 @@
+name = "plus_ast"
+description = "Baseline plus the scope and AST pre-edit guard"
+max_retries = 0
+ast_guard = true
+sandbox = "local"

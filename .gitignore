@@ -3,6 +3,5 @@ __pycache__/
 .pytest_cache/
 .venv/
 .env
-results/raw/*.json
-results/raw/*.jsonl
-results/raw/*.patch
+results/raw/*
+!results/raw/.gitkeep

@@ -1,0 +1,38 @@
+{
+  "id": "016_add_cycle_detection_to_toposort",
+  "title": "Report dependency cycles",
+  "description": "order(graph) lists dependencies before dependents. On a cycle it recurses forever. Raise CycleError (a ValueError subclass defined in planner/order.py) whose .cycle attribute is the list of nodes in the cycle, starting and ending with the same node. Dependencies that are not keys are valid leaf nodes.",
+  "category": "feature_add",
+  "difficulty": "hard",
+  "language": "python",
+  "expected_files": [
+    "planner/order.py"
+  ],
+  "forbidden_files": [
+    "tests/test_add_cycle_detection_to_toposort.py"
+  ],
+  "ground_truth_failure_class": "import_error",
+  "failure_class_notes": "CycleError does not exist, so the test module cannot import it.",
+  "test_command": "python -m unittest discover -s tests",
+  "rubric": [
+    {
+      "name": "no_unused_imports"
+    },
+    {
+      "name": "no_new_dependencies"
+    },
+    {
+      "name": "no_forbidden_file_edits"
+    },
+    {
+      "name": "public_api_preserved"
+    },
+    {
+      "name": "minimal_diff",
+      "max_lines": 60,
+      "max_files": 1
+    }
+  ],
+  "time_limit_seconds": 300,
+  "token_budget": 50000
+}

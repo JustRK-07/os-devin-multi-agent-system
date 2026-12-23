@@ -1,0 +1,41 @@
+{
+  "id": "004_add_type_hints_to_public_api",
+  "title": "Annotate the public geometry API",
+  "description": "Every public function in geo/distance.py needs annotations for all parameters and its return value. Points are tuples of two floats. Behaviour must not change.",
+  "category": "refactor",
+  "difficulty": "medium",
+  "language": "python",
+  "expected_files": [
+    "geo/distance.py"
+  ],
+  "forbidden_files": [
+    "tests/test_add_type_hints_to_public_api.py"
+  ],
+  "ground_truth_failure_class": "other",
+  "failure_class_notes": "Static property: annotations are missing.",
+  "test_command": "python -m unittest discover -s tests",
+  "rubric": [
+    {
+      "name": "no_unused_imports"
+    },
+    {
+      "name": "no_new_dependencies"
+    },
+    {
+      "name": "no_forbidden_file_edits"
+    },
+    {
+      "name": "public_api_preserved"
+    },
+    {
+      "name": "minimal_diff",
+      "max_lines": 24,
+      "max_files": 1
+    },
+    {
+      "name": "type_annotations_complete"
+    }
+  ],
+  "time_limit_seconds": 300,
+  "token_budget": 50000
+}

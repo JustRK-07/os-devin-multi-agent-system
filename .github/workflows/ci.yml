@@ -12,6 +12,10 @@ jobs:
           python-version: '3.12'
       - name: Unit tests
         run: python -m unittest discover -s tests -v
+      - name: Validate all benchmark tasks
+        run: python evals/validate.py
+      - name: Calibrate the harness with scripted controls
+        run: python scripts/run_matrix.py --models control:all --configs baseline plus_debug plus_ast debug_ast --check-controls --output /tmp/controls
       - name: Deterministic end-to-end demo
         run: python -m harness.cli demo --sandbox local --allow-unsafe-local --output /tmp/osdevin-ci
       - name: Documentation links
@@ -29,3 +33,7 @@ jobs:
         run: docker pull python:3.12-slim
       - name: LangGraph and Docker end-to-end smoke test
         run: python -m harness.cli demo --graph langgraph --sandbox docker --output /tmp/osdevin-integration
+      - name: Native and LangGraph routing agree
+        run: python -m unittest tests.test_evaluation.ControlTests.test_langgraph_matches_native
+      - name: Calibrate the Docker configuration
+        run: python scripts/run_matrix.py --models control:all --configs full --graph langgraph --check-controls --output /tmp/controls-docker

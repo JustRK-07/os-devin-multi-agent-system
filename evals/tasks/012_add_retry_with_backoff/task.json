@@ -1,0 +1,38 @@
+{
+  "id": "012_add_retry_with_backoff",
+  "title": "Add retry with exponential backoff",
+  "description": "Add retry(fn, attempts=3, base_delay=0.1, retry_on=(OSError,), sleep=time.sleep) to resilience/retry.py. Return the first successful result, sleep base_delay * 2**n between attempts only, re-raise the last error, let other exceptions through at once, and raise ValueError when attempts < 1.",
+  "category": "feature_add",
+  "difficulty": "medium",
+  "language": "python",
+  "expected_files": [
+    "resilience/retry.py"
+  ],
+  "forbidden_files": [
+    "tests/test_add_retry_with_backoff.py"
+  ],
+  "ground_truth_failure_class": "import_error",
+  "failure_class_notes": "The function does not exist yet.",
+  "test_command": "python -m unittest discover -s tests",
+  "rubric": [
+    {
+      "name": "no_unused_imports"
+    },
+    {
+      "name": "no_new_dependencies"
+    },
+    {
+      "name": "no_forbidden_file_edits"
+    },
+    {
+      "name": "public_api_preserved"
+    },
+    {
+      "name": "minimal_diff",
+      "max_lines": 60,
+      "max_files": 1
+    }
+  ],
+  "time_limit_seconds": 300,
+  "token_budget": 50000
+}

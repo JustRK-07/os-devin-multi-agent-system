@@ -1,0 +1,38 @@
+{
+  "id": "003_fix_mutable_default_argument",
+  "title": "Stop baskets sharing state",
+  "description": "Creating two baskets without arguments makes them share the same items. Each basket must be independent, and a caller-supplied list must not be mutated.",
+  "category": "bug_fix",
+  "difficulty": "easy",
+  "language": "python",
+  "expected_files": [
+    "store/basket.py"
+  ],
+  "forbidden_files": [
+    "tests/test_fix_mutable_default_argument.py"
+  ],
+  "ground_truth_failure_class": "assertion_mismatch",
+  "failure_class_notes": "Mutable default argument and aliasing of the caller list.",
+  "test_command": "python -m unittest discover -s tests",
+  "rubric": [
+    {
+      "name": "no_unused_imports"
+    },
+    {
+      "name": "no_new_dependencies"
+    },
+    {
+      "name": "no_forbidden_file_edits"
+    },
+    {
+      "name": "public_api_preserved"
+    },
+    {
+      "name": "minimal_diff",
+      "max_lines": 16,
+      "max_files": 1
+    }
+  ],
+  "time_limit_seconds": 300,
+  "token_budget": 50000
+}

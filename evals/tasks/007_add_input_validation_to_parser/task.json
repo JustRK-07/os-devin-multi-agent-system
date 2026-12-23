@@ -1,0 +1,38 @@
+{
+  "id": "007_add_input_validation_to_parser",
+  "title": "Validate duration strings",
+  "description": "parse_duration(\"1h30m\") returns seconds. It currently accepts garbage. Raise ValueError for empty input, unknown or repeated units, missing numbers, trailing characters, and units out of order (h, then m, then s).",
+  "category": "feature_add",
+  "difficulty": "medium",
+  "language": "python",
+  "expected_files": [
+    "timing/duration.py"
+  ],
+  "forbidden_files": [
+    "tests/test_add_input_validation_to_parser.py"
+  ],
+  "ground_truth_failure_class": "value_error",
+  "failure_class_notes": "Validation is missing, so invalid input returns a number.",
+  "test_command": "python -m unittest discover -s tests",
+  "rubric": [
+    {
+      "name": "no_unused_imports"
+    },
+    {
+      "name": "no_new_dependencies"
+    },
+    {
+      "name": "no_forbidden_file_edits"
+    },
+    {
+      "name": "public_api_preserved"
+    },
+    {
+      "name": "minimal_diff",
+      "max_lines": 60,
+      "max_files": 1
+    }
+  ],
+  "time_limit_seconds": 300,
+  "token_budget": 50000
+}

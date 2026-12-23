@@ -1,0 +1,5 @@
+name = "plus_debug"
+description = "Baseline plus a Debugger with two repair attempts"
+max_retries = 2
+ast_guard = false
+sandbox = "local"

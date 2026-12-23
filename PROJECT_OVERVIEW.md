@@ -2,36 +2,42 @@
 
 ## Project status
 
-As of this implementation upgrade, the repository includes a tested six-role MVP. The underlying design documentation predates the working code and remains a roadmap unless independently verified. No large-scale benchmark results exist yet.
-
-## Documentation completeness
-
-The original specification, architecture, flow, evaluation design, and safety reference remain. `python scripts/check_docs.py` checks their links and headings; `python -m unittest discover -s tests -v` checks runtime behavior.
+The agent workflow and the evaluation harness both work. The harness has been calibrated with scripted controls. No language model has been benchmarked.
 
 ## What is implemented today
 
-The native Python runner supports a Planner (structured file scope), Coder (full-file JSON edits), Reviewer (model approval), Security (AST/path/scope checks), Tester (Docker or explicit trusted local execution), and Debugger (test-feedback retry). It copies the repository to a disposable workspace, generates JSONL events, and exports a reviewable patch. It includes import/function-call AST indexing, an OpenAI-compatible API adapter, an intentionally scripted demo provider, and unit tests. A separate LangGraph adapter uses `StateGraph` when installed; both routes use the same agent methods. Unit tests and the scripted local demo have been executed, and the combined LangGraph/Docker demo has passed GitHub Actions CI. Live LLM provider integration and broader benchmark performance remain unverified.
+| Area | State |
+|---|---|
+| Six-role workflow, native and LangGraph | Working; a test asserts both give the same outcome |
+| 18 tasks with reference fixes and held-out tests | Checked by `evals/validate.py` |
+| Rubric, scorer, failure classification | Working, unit-tested |
+| Five configurations and a resumable matrix runner | Working |
+| Wilson intervals, exact McNemar test, report | Working |
+| Docker isolation | Exercised by all 90 `full` control runs |
+| Live model client | Unit-tested with mocked responses only |
 
 ## What is not implemented yet
 
-A secure production-grade sandbox, robust multi-language build orchestration, comprehensive repository-wide AST dependency safety, separate LLM backends validated across models, GitHub PR automation, interactive Next.js dashboard, and statistically meaningful evaluation remain unimplemented. The existing 18-task / cross-model matrix in `docs/` is a plan, **not measured evidence**.
+- Benchmark results for any language model
+- Languages other than Python
+- Repository-wide dependency analysis: the guard checks one file at a time
+- Automatic pull requests or a dashboard
+
+## Documentation completeness
+
+`python scripts/check_docs.py` checks that every document exists, has its required sections, and has working links. [PROJECT_SPEC.md](PROJECT_SPEC.md) is the original design target, not a description of the code.
 
 ## Verification
 
 ```bash
-python -m unittest discover -s tests -v
-python -m harness.cli demo --sandbox local --allow-unsafe-local
+python -m unittest discover -s tests
+python evals/validate.py
+python scripts/run_matrix.py --models control:all --check-controls
 python scripts/check_docs.py
 ```
 
-The local demo provider is explicitly scripted to fail once and repair on retry; it is a wiring test and never a proxy for LLM task-solving success. CI runs the unit tests and this trusted demo.
-
 ## Roadmap
 
-1. Exercise the Docker mode and optional LangGraph adapter on an appropriate host.
-2. Add more independently authored benchmark tasks and test oracles.
-3. Extend code intelligence and safe change policies for additional languages.
-4. Build a real benchmark matrix with reproducible model settings and measured outcomes.
-5. Add GitHub PR creation and a dashboard only after workflow reliability is demonstrated.
-
-See [README](README.md), [architecture](docs/ARCHITECTURE.md), and [evaluation](docs/EVAL_METHODOLOGY.md).
+1. Run at least two models with three replicates and publish the results, whatever they are.
+2. Add larger tasks taken from real repositories.
+3. Extend the guard to cross-file callers.

@@ -1,0 +1,41 @@
+{
+  "id": "013_remove_debug_print_statements",
+  "title": "Stop debug output corrupting stdout",
+  "description": "export/table.py writes debug prints to stdout, which corrupts piped output. render must return its text and print nothing; emit must write only the rendered table.",
+  "category": "bug_fix",
+  "difficulty": "easy",
+  "language": "python",
+  "expected_files": [
+    "export/table.py"
+  ],
+  "forbidden_files": [
+    "tests/test_remove_debug_print_statements.py"
+  ],
+  "ground_truth_failure_class": "assertion_mismatch",
+  "failure_class_notes": "Leftover prints pollute stdout.",
+  "test_command": "python -m unittest discover -s tests",
+  "rubric": [
+    {
+      "name": "no_unused_imports"
+    },
+    {
+      "name": "no_new_dependencies"
+    },
+    {
+      "name": "no_forbidden_file_edits"
+    },
+    {
+      "name": "public_api_preserved"
+    },
+    {
+      "name": "minimal_diff",
+      "max_lines": 12,
+      "max_files": 1
+    },
+    {
+      "name": "no_print_statements"
+    }
+  ],
+  "time_limit_seconds": 300,
+  "token_budget": 50000
+}

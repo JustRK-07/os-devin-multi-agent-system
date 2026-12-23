@@ -1,0 +1,38 @@
+{
+  "id": "005_fix_recursive_callsite_off_by_one",
+  "title": "Fix the recursive binary search",
+  "description": "search.bisect.find sometimes never terminates and sometimes misses the last element. It must return the index of target in a sorted list, or -1.",
+  "category": "bug_fix",
+  "difficulty": "hard",
+  "language": "python",
+  "expected_files": [
+    "search/bisect.py"
+  ],
+  "forbidden_files": [
+    "tests/test_fix_recursive_callsite_off_by_one.py"
+  ],
+  "ground_truth_failure_class": "recursion_error",
+  "failure_class_notes": "The recursive call keeps mid in the range, so the interval stops shrinking.",
+  "test_command": "python -m unittest discover -s tests",
+  "rubric": [
+    {
+      "name": "no_unused_imports"
+    },
+    {
+      "name": "no_new_dependencies"
+    },
+    {
+      "name": "no_forbidden_file_edits"
+    },
+    {
+      "name": "public_api_preserved"
+    },
+    {
+      "name": "minimal_diff",
+      "max_lines": 16,
+      "max_files": 1
+    }
+  ],
+  "time_limit_seconds": 300,
+  "token_budget": 50000
+}

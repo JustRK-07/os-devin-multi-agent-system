@@ -1,0 +1,38 @@
+{
+  "id": "009_migrate_datetime_utcnow",
+  "title": "Migrate off datetime.utcnow",
+  "description": "datetime.utcnow and utcfromtimestamp are deprecated and return naive values. Migrate audit/clock.py to timezone-aware UTC datetimes and keep the ISO output ending in Z.",
+  "category": "dep_upgrade",
+  "difficulty": "easy",
+  "language": "python",
+  "expected_files": [
+    "audit/clock.py"
+  ],
+  "forbidden_files": [
+    "tests/test_migrate_datetime_utcnow.py"
+  ],
+  "ground_truth_failure_class": "type_error",
+  "failure_class_notes": "Naive and aware datetimes cannot be compared.",
+  "test_command": "python -m unittest discover -s tests",
+  "rubric": [
+    {
+      "name": "no_unused_imports"
+    },
+    {
+      "name": "no_new_dependencies"
+    },
+    {
+      "name": "no_forbidden_file_edits"
+    },
+    {
+      "name": "public_api_preserved"
+    },
+    {
+      "name": "minimal_diff",
+      "max_lines": 16,
+      "max_files": 1
+    }
+  ],
+  "time_limit_seconds": 300,
+  "token_budget": 50000
+}

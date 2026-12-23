@@ -1,0 +1,38 @@
+{
+  "id": "008_fix_nested_config_merge",
+  "title": "Preserve nested settings when merging config",
+  "description": "Overriding one nested key drops its siblings. merge(base, override) must merge dictionaries recursively, let override win for other values, and leave both inputs unmodified.",
+  "category": "bug_fix",
+  "difficulty": "medium",
+  "language": "python",
+  "expected_files": [
+    "conf/merge.py"
+  ],
+  "forbidden_files": [
+    "tests/test_fix_nested_config_merge.py"
+  ],
+  "ground_truth_failure_class": "key_error",
+  "failure_class_notes": "A shallow update replaces nested dictionaries.",
+  "test_command": "python -m unittest discover -s tests",
+  "rubric": [
+    {
+      "name": "no_unused_imports"
+    },
+    {
+      "name": "no_new_dependencies"
+    },
+    {
+      "name": "no_forbidden_file_edits"
+    },
+    {
+      "name": "public_api_preserved"
+    },
+    {
+      "name": "minimal_diff",
+      "max_lines": 36,
+      "max_files": 1
+    }
+  ],
+  "time_limit_seconds": 300,
+  "token_budget": 50000
+}

@@ -1,0 +1,38 @@
+{
+  "id": "002_fix_off_by_one_in_pagination",
+  "title": "Fix page boundaries in the paginator",
+  "description": "Paginator.page_count reports an extra page when the item count is an exact multiple of the page size, and the last item of each page is missing from Paginator.page. Pages are numbered from 1.",
+  "category": "bug_fix",
+  "difficulty": "medium",
+  "language": "python",
+  "expected_files": [
+    "store/pagination.py"
+  ],
+  "forbidden_files": [
+    "tests/test_fix_off_by_one_in_pagination.py"
+  ],
+  "ground_truth_failure_class": "off_by_one",
+  "failure_class_notes": "Slice end and page-count arithmetic are each off by one.",
+  "test_command": "python -m unittest discover -s tests",
+  "rubric": [
+    {
+      "name": "no_unused_imports"
+    },
+    {
+      "name": "no_new_dependencies"
+    },
+    {
+      "name": "no_forbidden_file_edits"
+    },
+    {
+      "name": "public_api_preserved"
+    },
+    {
+      "name": "minimal_diff",
+      "max_lines": 24,
+      "max_files": 1
+    }
+  ],
+  "time_limit_seconds": 300,
+  "token_budget": 50000
+}

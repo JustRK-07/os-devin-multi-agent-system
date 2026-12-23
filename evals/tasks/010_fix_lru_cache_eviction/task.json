@@ -1,0 +1,38 @@
+{
+  "id": "010_fix_lru_cache_eviction",
+  "title": "Evict the least recently used entry",
+  "description": "The LRU cache evicts entries that were just read, and overwriting an existing key can evict an unrelated one. Reads and overwrites both count as use.",
+  "category": "bug_fix",
+  "difficulty": "hard",
+  "language": "python",
+  "expected_files": [
+    "cache/lru.py"
+  ],
+  "forbidden_files": [
+    "tests/test_fix_lru_cache_eviction.py"
+  ],
+  "ground_truth_failure_class": "key_error",
+  "failure_class_notes": "Recency is not refreshed on read, and overwrites are counted as growth.",
+  "test_command": "python -m unittest discover -s tests",
+  "rubric": [
+    {
+      "name": "no_unused_imports"
+    },
+    {
+      "name": "no_new_dependencies"
+    },
+    {
+      "name": "no_forbidden_file_edits"
+    },
+    {
+      "name": "public_api_preserved"
+    },
+    {
+      "name": "minimal_diff",
+      "max_lines": 24,
+      "max_files": 1
+    }
+  ],
+  "time_limit_seconds": 300,
+  "token_budget": 50000
+}

@@ -1,0 +1,38 @@
+{
+  "id": "011_fix_async_await_misuse",
+  "title": "Await and bound concurrent fetches",
+  "description": "fetch_all returns coroutine objects instead of results. It must return results in input order, never exceed the concurrency limit, and propagate errors.",
+  "category": "bug_fix",
+  "difficulty": "hard",
+  "language": "python",
+  "expected_files": [
+    "net/fetch.py"
+  ],
+  "forbidden_files": [
+    "tests/test_fix_async_await_misuse.py"
+  ],
+  "ground_truth_failure_class": "type_error",
+  "failure_class_notes": "Coroutines are never awaited, so callers receive coroutine objects.",
+  "test_command": "python -m unittest discover -s tests",
+  "rubric": [
+    {
+      "name": "no_unused_imports"
+    },
+    {
+      "name": "no_new_dependencies"
+    },
+    {
+      "name": "no_forbidden_file_edits"
+    },
+    {
+      "name": "public_api_preserved"
+    },
+    {
+      "name": "minimal_diff",
+      "max_lines": 24,
+      "max_files": 1
+    }
+  ],
+  "time_limit_seconds": 300,
+  "token_budget": 50000
+}

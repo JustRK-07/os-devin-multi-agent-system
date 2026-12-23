@@ -1,0 +1,5 @@
+name = "baseline"
+description = "Single attempt, path safety only, local process"
+max_retries = 0
+ast_guard = false
+sandbox = "local"

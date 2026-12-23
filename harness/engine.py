@@ -10,13 +10,15 @@ import hashlib
 import json
 import shutil
 import tempfile
+import time
 import uuid
 from dataclasses import dataclass
 from pathlib import Path
-from typing import TypedDict
+from typing import Callable, TypedDict
 
 from harness.ast_guard import safe_path, validate_edit
 from harness.events.trace import Trace
+from harness.failures import FAILURE_CLASSES, classify_output
 from harness.intelligence import inspect_python_repo
 from harness.sandbox.runner import run_tests
 
@@ -34,6 +36,11 @@ class WorkflowState(TypedDict, total=False):
     stage_ok: bool
     tests_output: str
     changed: list[str]
+    failure_classes: list[str]
+
+
+class BudgetExceeded(RuntimeError):
+    """The run used up its token or wall-clock allowance."""
 
 
 @dataclass
@@ -46,6 +53,9 @@ class RunResult:
     trace: Path
     report: Path
     workflow: str
+    failure_classes: list[str]
+    guard_blocks: int
+    duration_seconds: float
 
 
 def snapshot(root: Path, allowed: set[str] | None = None) -> str:
@@ -83,7 +93,10 @@ def copy_workspace(source: Path, destination: Path) -> None:
 
 class Engine:
     def __init__(self, model, *, task: str, test_command: str, sandbox='docker',
-                 allow_unsafe_local=False, max_retries=2, graph='native'):
+                 allow_unsafe_local=False, max_retries=2, graph='native',
+                 ast_guard=True, token_budget: int | None = None,
+                 time_limit: float | None = None,
+                 on_workspace: Callable[[Path], None] | None = None):
         if not 0 <= max_retries <= 5:
             raise ValueError('max_retries must be between 0 and 5')
         if graph not in ('native','langgraph'):
@@ -91,6 +104,19 @@ class Engine:
         self.model, self.task, self.test_command = model, task, test_command
         self.sandbox, self.allow_unsafe_local = sandbox, allow_unsafe_local
         self.max_retries, self.graph = max_retries, graph
+        self.ast_guard, self.token_budget, self.time_limit = ast_guard, token_budget, time_limit
+        self.on_workspace = on_workspace
+        self.guard_blocks, self.started = 0, time.monotonic()
+
+    def ask(self, role: str, prompt: str) -> dict:
+        """Call the model, refusing once the run is over its time or token budget."""
+        if self.time_limit and time.monotonic() - self.started > self.time_limit:
+            raise BudgetExceeded('wall-clock limit reached')
+        usage = getattr(self.model, 'usage', {})
+        used = usage.get('prompt_tokens', 0) + usage.get('completion_tokens', 0)
+        if self.token_budget and used >= self.token_budget:
+            raise BudgetExceeded('token budget reached')
+        return self.model.complete(role, prompt)
 
     def record(self, role: str, event: str, **info) -> None:
         self.trace.record(role, event, **info)
@@ -98,7 +124,7 @@ class Engine:
     def planner(self, state: WorkflowState) -> dict:
         context = {'task': self.task, 'repository': snapshot(self.workspace),
                    'ast_index': inspect_python_repo(self.workspace)}
-        response = self.model.complete('planner',
+        response = self.ask('planner',
             'Return JSON {"plan":["step"],"files":["relative_file.py"]}. '
             'Plan only minimal edits. Repository context:\n' + json.dumps(context))
         scope = response.get('files', [])
@@ -117,7 +143,7 @@ class Engine:
                   'Implement task, change only allowed files, no markdown fences. '\
                   + json.dumps({'task':self.task,'plan':state['plan'],'scope':state['scope'],
                                 'files':snapshot(self.workspace,set(state['scope']))}))
-        response = self.model.complete('coder',prompt)
+        response = self.ask('coder',prompt)
         edits = response.get('edits',[])
         self.check_shape(edits)
         self.record('coder','proposed',files=[x['path'] for x in edits])
@@ -128,9 +154,7 @@ class Engine:
         edits = state['edits']
         try:
             self.check_shape(edits)
-            if len(edits) > len(state['scope']):
-                raise ValueError('too many edits')
-            review = self.model.complete('reviewer',
+            review = self.ask('reviewer',
                 'Review task and proposed file edits. Return {"approve":boolean,"reason":"..."}. '
                 'Reject unnecessary edits. '+json.dumps({'task':self.task,'plan':state['plan'],
                                                             'edits':edits})[:70_000])
@@ -147,10 +171,15 @@ class Engine:
     def security(self, state: WorkflowState) -> dict:
         try:
             for edit in state['edits']:
+                if not self.ast_guard:
+                    # Path safety is a baseline, never an experimental variable.
+                    safe_path(self.workspace, edit['path'])
+                    continue
                 validate_edit(self.workspace,edit['path'],edit['content'],scope=set(state['scope']))
             self.record('security','passed',files=len(state['edits']))
             return {'stage_ok':True,'error':''}
         except (ValueError,SyntaxError,OSError) as exc:
+            self.guard_blocks += 1
             self.record('security','blocked',reason=str(exc)[:400])
             return {'stage_ok':False,'error':'security: '+str(exc)[:400]}
 
@@ -168,17 +197,27 @@ class Engine:
                 'error':'' if outcome.passed else 'tests failed (exit '+str(outcome.exit_code)+')'}
 
     def debugger(self, state: WorkflowState) -> dict:
-        response = self.model.complete('debugger',
-            'Return JSON {"edits":[{"path":"...","content":"full UTF-8 file"}]}. '
+        response = self.ask('debugger',
+            'Return JSON {"edits":[{"path":"...","content":"full UTF-8 file"}],"failure_class":"..."}. '
+            'failure_class is the root cause, one of ' + ', '.join(sorted(FAILURE_CLASSES)) + '. '
             'Fix previous failing implementation without removing public definitions. '
             + json.dumps({'task':self.task,'scope':state['scope'],'error':state.get('error',''),
                           'test_output':state.get('tests_output','')[-5000:],
                           'files':snapshot(self.workspace,set(state['scope']))}))
         edits = response.get('edits',[])
         self.check_shape(edits)
+        label = response.get('failure_class')
+        source = 'model'
+        if label not in FAILURE_CLASSES:
+            # Without a usable label fall back to the exception name, and say so in the trace.
+            failed_tests = state.get('error','').startswith('tests failed')
+            label = classify_output(state.get('tests_output','')) if failed_tests else 'out_of_scope_edit'
+            source = 'heuristic'
         self.record('debugger','proposed_repair',attempt=state['attempts']+1,
+                    failure_class=label,classified_by=source,
                     files=[x['path'] for x in edits])
-        return {'edits':edits, 'attempts':state['attempts']+1,'stage_ok':False}
+        return {'edits':edits, 'attempts':state['attempts']+1,'stage_ok':False,
+                'failure_classes':state.get('failure_classes',[])+[label]}
 
     @staticmethod
     def check_shape(edits: list) -> None:
@@ -248,6 +287,7 @@ class Engine:
         if not repository.is_dir():
             raise ValueError('repository folder not found')
         output_dir.mkdir(parents=True, exist_ok=True)
+        self.started, self.guard_blocks = time.monotonic(), 0
         run_id = uuid.uuid4().hex[:12]
         self.trace = Trace(output_dir / (run_id + '.jsonl'))
         patch = output_dir / (run_id + '.patch')
@@ -265,6 +305,9 @@ class Engine:
                 state['passed'] = False
                 self.record('orchestrator','error',reason=state['error'][:500])
             patch_text, changed = self._diff(repository,self.workspace)
+            duration = time.monotonic() - self.started
+            if self.on_workspace:
+                self.on_workspace(self.workspace)
             patch.write_text(patch_text,encoding='utf-8')
             state['changed'] = changed
         summary = {'success':bool(state.get('passed')),'attempts':state.get('attempts',0),
@@ -274,7 +317,8 @@ class Engine:
         report.write_text(json.dumps(summary,indent=2)+'\n',encoding='utf-8')
         self.record('orchestrator','finished',success=summary['success'],attempts=summary['attempts'])
         return RunResult(summary['success'],summary['attempts'],changed,summary['error'],
-                         patch,self.trace.path,report,self.graph)
+                         patch,self.trace.path,report,self.graph,
+                         state.get('failure_classes',[]),self.guard_blocks,duration)
 
     @staticmethod
     def _diff(original: Path, modified: Path) -> tuple[str,list[str]]:

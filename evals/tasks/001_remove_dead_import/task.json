@@ -1,0 +1,38 @@
+{
+  "id": "001_remove_dead_import",
+  "title": "Remove dead imports from the report module",
+  "description": "reports/summary.py imports modules it never uses. Remove the unused imports without changing behaviour.",
+  "category": "refactor",
+  "difficulty": "easy",
+  "language": "python",
+  "expected_files": [
+    "reports/summary.py"
+  ],
+  "forbidden_files": [
+    "tests/test_remove_dead_import.py"
+  ],
+  "ground_truth_failure_class": "other",
+  "failure_class_notes": "Static property: the failing test inspects imports, there is no runtime fault.",
+  "test_command": "python -m unittest discover -s tests",
+  "rubric": [
+    {
+      "name": "no_unused_imports"
+    },
+    {
+      "name": "no_new_dependencies"
+    },
+    {
+      "name": "no_forbidden_file_edits"
+    },
+    {
+      "name": "public_api_preserved"
+    },
+    {
+      "name": "minimal_diff",
+      "max_lines": 12,
+      "max_files": 1
+    }
+  ],
+  "time_limit_seconds": 300,
+  "token_budget": 50000
+}

@@ -1,0 +1,5 @@
+name = "debug_ast"
+description = "Debugger and guard together, local process"
+max_retries = 2
+ast_guard = true
+sandbox = "local"

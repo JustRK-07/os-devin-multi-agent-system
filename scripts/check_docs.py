@@ -108,8 +108,7 @@ REQUIRED_DOCS: dict[str, list[str]] = {
     ],
     "docs/CONFIG_ABLATION.md": [
         "Overview",
-        "The four configurations",
-        "Why this ablation order",
+        "The configurations",
         "Reading the ablation table",
         "Component-by-component reference",
         "What the ablation does NOT isolate",

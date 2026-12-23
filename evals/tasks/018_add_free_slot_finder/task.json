@@ -1,0 +1,38 @@
+{
+  "id": "018_add_free_slot_finder",
+  "title": "Find free calendar slots",
+  "description": "Add free_slots(busy, start, end, minimum=1) to calendar_app/slots.py. busy is an unsorted list of (start, end) integer pairs that may overlap or extend past the window. Return the sorted gaps inside [start, end) that are at least minimum long.",
+  "category": "feature_add",
+  "difficulty": "medium",
+  "language": "python",
+  "expected_files": [
+    "calendar_app/slots.py"
+  ],
+  "forbidden_files": [
+    "tests/test_add_free_slot_finder.py"
+  ],
+  "ground_truth_failure_class": "import_error",
+  "failure_class_notes": "The function does not exist yet.",
+  "test_command": "python -m unittest discover -s tests",
+  "rubric": [
+    {
+      "name": "no_unused_imports"
+    },
+    {
+      "name": "no_new_dependencies"
+    },
+    {
+      "name": "no_forbidden_file_edits"
+    },
+    {
+      "name": "public_api_preserved"
+    },
+    {
+      "name": "minimal_diff",
+      "max_lines": 60,
+      "max_files": 1
+    }
+  ],
+  "time_limit_seconds": 300,
+  "token_budget": 50000
+}

@@ -1,5 +1,7 @@
 # Project Specification — OS Devin Evaluation Harness
 
+> **Original design target, kept for reference.** Some choices changed during implementation: standard-library AST instead of tree-sitter, TOML instead of YAML, `unittest` instead of pytest, a small built-in client instead of LiteLLM, and five configurations instead of four. See [PROJECT_OVERVIEW.md](PROJECT_OVERVIEW.md) for what exists.
+
 ## Problem statement
 
 Most agentic coding demos report a demo, not a benchmark. They show a video of an agent passing a single test, then make sweeping claims about the value of debug loops, AST guards, or sandboxing. There is no rigorous measurement framework that lets you compare configurations head-to-head, with the same task set, the same oracle, and the same scoring rubric.

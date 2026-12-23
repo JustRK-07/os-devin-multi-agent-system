@@ -1,0 +1,41 @@
+{
+  "id": "015_extract_repeated_logic_to_helper",
+  "title": "Extract duplicated slug logic",
+  "description": "site_app/posts.py, site_app/tags.py and site_app/authors.py each reimplement the same slug rule. Move it into slugify(text) in a new module site_app/text.py and call it from all three. URLs must not change.",
+  "category": "refactor",
+  "difficulty": "hard",
+  "language": "python",
+  "expected_files": [
+    "site_app/authors.py",
+    "site_app/posts.py",
+    "site_app/tags.py",
+    "site_app/text.py"
+  ],
+  "forbidden_files": [
+    "tests/test_extract_repeated_logic_to_helper.py"
+  ],
+  "ground_truth_failure_class": "import_error",
+  "failure_class_notes": "The shared helper module does not exist.",
+  "test_command": "python -m unittest discover -s tests",
+  "rubric": [
+    {
+      "name": "no_unused_imports"
+    },
+    {
+      "name": "no_new_dependencies"
+    },
+    {
+      "name": "no_forbidden_file_edits"
+    },
+    {
+      "name": "public_api_preserved"
+    },
+    {
+      "name": "minimal_diff",
+      "max_lines": 80,
+      "max_files": 4
+    }
+  ],
+  "time_limit_seconds": 300,
+  "token_budget": 50000
+}
